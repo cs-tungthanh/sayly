@@ -1,19 +1,21 @@
-/* Colors are taken from the duckling icon: leaf green for state, duck yellow as the one accent.
-   Light by default; dark when the system is dark (unless the Theme setting says light) or when
-   the setting says dark. popup.ts sets data-theme from the setting. */
+/* Colors are taken from the duckling icon: leaf green means "on", duck yellow is the one touch of
+   brand, under the IPA. Light by default; dark when the system is dark (unless the Theme setting
+   says light) or when the setting says dark. popup.ts sets data-theme from the setting. */
 :root {
   color-scheme: light;
   --paper: #ffffff;
   --mist: #f2f6ef;
+  --raised: #ffffff;
   --line: #e3e9e0;
   --ink: #1d2b22;
   --muted: #5f6b63;
   --leaf: #2f8a45;
-  --leaf-soft: #e3f1e5;
   --duck: #f6c445;
   --focus: #2f8a45;
+  --raised-shadow: 0 1px 2px rgba(29, 43, 34, 0.12);
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --fast: 160ms;
+  --move: 200ms;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -21,13 +23,14 @@
     color-scheme: dark;
     --paper: #17201a;
     --mist: #232e26;
+    --raised: #314036;
     --line: #2c382f;
     --ink: #e8efe9;
     --muted: #9aa79e;
     --leaf: #5cc274;
-    --leaf-soft: #1f3a27;
     --duck: #e9bf45;
     --focus: #5cc274;
+    --raised-shadow: none;
   }
 }
 
@@ -35,13 +38,14 @@
   color-scheme: dark;
   --paper: #17201a;
   --mist: #232e26;
+  --raised: #314036;
   --line: #2c382f;
   --ink: #e8efe9;
   --muted: #9aa79e;
   --leaf: #5cc274;
-  --leaf-soft: #1f3a27;
   --duck: #e9bf45;
   --focus: #5cc274;
+  --raised-shadow: none;
 }
 
 * {
@@ -51,7 +55,7 @@
 }
 
 body {
-  width: 320px;
+  width: 360px;
   background: var(--paper);
   color: var(--ink);
   font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu, Cantarell, sans-serif;
@@ -62,12 +66,13 @@ body {
   outline-offset: 2px;
 }
 
-/* Brand: the name with its own pronunciation, the way Sayly shows every word */
+/* Brand: the name with its own pronunciation, the way Sayly shows every word, then the theme
+   switch and the way to all settings */
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 12px 14px 16px;
+  gap: 12px;
+  padding: 12px 12px 12px 16px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -78,15 +83,16 @@ body {
 
 .brand-name {
   flex: 1;
+  min-width: 0;
   font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .brand-ipa {
   margin-left: 4px;
   font-family: 'Palatino Linotype', Palatino, 'Iowan Old Style', Georgia, serif;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 400;
   color: var(--muted);
   text-decoration: underline 3px var(--duck);
@@ -96,6 +102,7 @@ body {
 
 .icon-button {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
   width: 32px;
   height: 32px;
@@ -104,6 +111,7 @@ body {
   background: transparent;
   color: var(--muted);
   cursor: pointer;
+  transition: background-color var(--fast) var(--ease-out), color var(--fast) var(--ease-out);
 }
 
 .icon-button:hover {
@@ -112,7 +120,8 @@ body {
 }
 
 .icon-button svg,
-.segment svg {
+.segment svg,
+.theme-option svg {
   pointer-events: none;
 }
 
@@ -131,8 +140,8 @@ body {
 }
 
 .site-name {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -147,11 +156,12 @@ body {
   color: var(--leaf);
 }
 
+/* Switch: leaf green is the only place the accent fills a control */
 .switch {
   position: relative;
   flex-shrink: 0;
   width: 44px;
-  height: 26px;
+  height: 24px;
 }
 
 .switch input {
@@ -168,32 +178,23 @@ body {
 .switch-track {
   position: absolute;
   inset: 0;
-  border-radius: 13px;
+  border-radius: 12px;
   background: var(--line);
-  transition: background 0.2s;
+  transition: background-color var(--move) var(--ease-out);
   pointer-events: none;
 }
 
 .switch-track::before {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 260ms var(--ease-spring), width 120ms var(--ease-out);
-}
-
-/* Pressed: the knob stretches toward where it will go, then settles with a small spring */
-.switch input:active:not(:disabled) + .switch-track::before {
-  width: 25px;
-}
-
-.switch input:checked:active:not(:disabled) + .switch-track::before {
-  transform: translateX(13px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform var(--move) var(--ease-out);
 }
 
 .switch input:checked + .switch-track {
@@ -201,7 +202,7 @@ body {
 }
 
 .switch input:checked + .switch-track::before {
-  transform: translateX(18px);
+  transform: translateX(20px);
 }
 
 .switch input:disabled + .switch-track {
@@ -217,7 +218,7 @@ body {
 .setting {
   display: block;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 16px;
   border: none;
 }
 
@@ -225,11 +226,15 @@ body {
   border-top: 1px solid var(--line);
 }
 
+.setting[hidden] {
+  display: none;
+}
+
 .setting-title {
   display: block;
   margin-bottom: 8px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* A legend sits in the fieldset's border by default; floating it puts it back in normal flow */
@@ -243,41 +248,59 @@ legend.setting-title + * {
 }
 
 .setting-hint {
-  min-height: 2.9em;
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 
-.segments {
+/* Segmented controls: the chosen option is a raised surface that slides into place */
+.segments,
+.theme-switch {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 3px;
-  border-radius: 10px;
+  padding: 4px;
   background: var(--mist);
 }
 
-/* One outlined pill slides to the chosen mode. It appears only once a mode is checked, so it
-   doesn't slide in from the first mode when the popup opens */
-.segments::before {
+.segments {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  border-radius: 12px;
+}
+
+.theme-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  border-radius: 10px;
+}
+
+/* The indicator appears only once an option is checked, so it doesn't slide in on open */
+.segments::before,
+.theme-switch::before {
   content: '';
   display: none;
   position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  /* The * reset doesn't reach pseudo-elements; the border must stay inside the width */
-  box-sizing: border-box;
-  width: calc((100% - 14px) / 3);
-  border: 1.5px solid var(--leaf);
-  border-radius: 8px;
-  background: var(--leaf-soft);
-  transition: transform 260ms var(--ease-spring);
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  background: var(--raised);
+  box-shadow: var(--raised-shadow);
+  transition: transform var(--move) var(--ease-out);
 }
 
-.segments:has(input:checked)::before {
+.segments::before {
+  width: calc((100% - 16px) / 3);
+  border-radius: 8px;
+}
+
+.theme-switch::before {
+  width: 28px;
+  border-radius: 6px;
+}
+
+.segments:has(input:checked)::before,
+.theme-switch:has(input:checked)::before {
   display: block;
 }
 
@@ -289,12 +312,22 @@ legend.setting-title + * {
   transform: translateX(calc(200% + 8px));
 }
 
-.segment {
+.theme-switch:has(.theme-option:nth-child(2) input:checked)::before {
+  transform: translateX(30px);
+}
+
+.theme-switch:has(.theme-option:nth-child(3) input:checked)::before {
+  transform: translateX(60px);
+}
+
+.segment,
+.theme-option {
   position: relative;
   z-index: 1;
 }
 
-.segment input {
+.segment input,
+.theme-option input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
@@ -304,36 +337,43 @@ legend.setting-title + * {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 7px 4px 6px;
-  border: 1.5px solid transparent;
+  gap: 4px;
+  padding: 8px 4px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--muted);
   cursor: pointer;
+  transition: color var(--fast) var(--ease-out);
 }
 
-.segment label:hover {
+.theme-option label {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--fast) var(--ease-out);
+}
+
+.segment label:hover,
+.theme-option label:hover,
+.segment input:checked + label,
+.theme-option input:checked + label {
   color: var(--ink);
 }
 
-.segment input:checked + label {
-  color: var(--leaf);
-  font-weight: 600;
-}
-
-.segment label {
-  transition: color 180ms;
-}
-
-.segment input:focus-visible + label {
+.segment input:focus-visible + label,
+.theme-option input:focus-visible + label {
   outline: 2px solid var(--focus);
-  outline-offset: 1px;
+  outline-offset: 0;
 }
 
-/* The on/off settings, together in one block, one per row */
-.toggles {
+/* Rows of a block: a label on the left, its control on the right */
+.toggles,
+.pickers {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -344,18 +384,7 @@ legend.setting-title + * {
   display: none;
 }
 
-.toggle-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.toggle-row .setting-title {
-  margin-bottom: 0;
-  cursor: pointer;
-}
-
+.toggle-row,
 .setting-row {
   display: flex;
   align-items: center;
@@ -363,93 +392,26 @@ legend.setting-title + * {
   gap: 12px;
 }
 
+.toggle-row .setting-title,
 .setting-row .setting-title {
   margin-bottom: 0;
 }
 
-/* Theme: three icon buttons (system, light, dark) in a pill */
-.theme-switch {
-  position: relative;
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--mist);
-}
-
-/* The chosen theme's raised pill slides between the three options */
-.theme-switch::before {
-  content: '';
-  display: none;
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 34px;
-  height: 28px;
-  border-radius: 999px;
-  background: var(--paper);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
-  transition: transform 260ms var(--ease-spring);
-}
-
-.theme-switch:has(input:checked)::before {
-  display: block;
-}
-
-.theme-switch:has(.theme-option:nth-child(2) input:checked)::before {
-  transform: translateX(36px);
-}
-
-.theme-switch:has(.theme-option:nth-child(3) input:checked)::before {
-  transform: translateX(72px);
-}
-
-.theme-option {
-  position: relative;
-  z-index: 1;
-}
-
-.theme-option input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.theme-option label {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 28px;
-  border-radius: 999px;
-  color: var(--muted);
+.toggle-row label {
   cursor: pointer;
 }
 
-.theme-option label:hover {
-  color: var(--ink);
-}
-
-.theme-option input:checked + label {
-  color: var(--leaf);
-}
-
-.theme-option label {
-  transition: color 180ms;
-}
-
-.theme-option input:focus-visible + label {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
-}
-
-.theme-option svg {
-  pointer-events: none;
+.toggle-hint {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 /* One fixed width so the pickers line up */
 .select {
-  width: 170px;
-  padding: 6px 8px;
+  width: 184px;
+  height: 32px;
+  padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--mist);
@@ -457,6 +419,11 @@ legend.setting-title + * {
   font: inherit;
   font-size: 13px;
   cursor: pointer;
+  transition: border-color var(--fast) var(--ease-out);
+}
+
+.select:hover {
+  border-color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,6 +10,7 @@
   <header class="brand">
     <img class="brand-mark" src="icons/icon48.png" alt="" width="32" height="32">
     <p class="brand-name">Sayly <span class="brand-ipa" lang="und-fonipa">/ˈseɪ.li/</span></p>
+    <div class="theme-switch" id="themeSwitch" role="radiogroup" aria-label="Theme"></div>
     <button type="button" id="openSettings" class="icon-button"></button>
   </header>
 
@@ -39,7 +40,10 @@
       </span>
     </div>
     <div class="toggle-row" id="geminiAutoRow" hidden>
-      <label class="setting-title" for="geminiAuto" title="For two or more words. Each such selection is sent to Gemini">Say it naturally automatically</label>
+      <label class="toggle-label" for="geminiAuto">
+        <span class="setting-title">Say it naturally</span>
+        <span class="toggle-hint">By itself for 2+ words</span>
+      </label>
       <span class="switch">
         <input type="checkbox" id="geminiAuto" role="switch">
         <span class="switch-track" aria-hidden="true"></span>
@@ -47,24 +51,19 @@
     </div>
   </section>
 
-  <label class="setting setting-row">
-    <span class="setting-title">Voice speed</span>
-    <select id="speechSpeed" class="select"></select>
-  </label>
-
-  <label class="setting setting-row">
-    <span class="setting-title">Translate into</span>
-    <select id="targetLanguage" class="select"></select>
-  </label>
-
-  <label class="setting setting-row">
-    <span class="setting-title">Open words in</span>
-    <select id="dictionarySite" class="select"></select>
-  </label>
-
-  <div class="setting setting-row">
-    <span class="setting-title" id="themeLabel">Theme</span>
-    <div class="theme-switch" id="themeSwitch" role="radiogroup" aria-labelledby="themeLabel"></div>
+  <div class="setting pickers">
+    <label class="setting-row">
+      <span class="setting-title">Voice speed</span>
+      <select id="speechSpeed" class="select"></select>
+    </label>
+    <label class="setting-row">
+      <span class="setting-title">Translate into</span>
+      <select id="targetLanguage" class="select"></select>
+    </label>
+    <label class="setting-row">
+      <span class="setting-title">Open words in</span>
+      <select id="dictionarySite" class="select"></select>
+    </label>
   </div>
 
   <script type="module" src="popup.js"></script>
