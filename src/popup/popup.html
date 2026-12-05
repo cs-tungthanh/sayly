@@ -28,14 +28,24 @@
     <legend class="setting-title" id="modeLegend">When you select text</legend>
     <div class="segments" id="popupModes"></div>
     <p class="setting-hint" id="popupModeHint" aria-live="polite"></p>
-    <div class="subsetting" id="copyButtonRow" hidden>
-      <label for="showCopyButton">Copy buttons</label>
+  </fieldset>
+
+  <section class="setting toggles" id="toggles" aria-label="Popup switches" hidden>
+    <div class="toggle-row" id="copyButtonRow" hidden>
+      <label class="setting-title" for="showCopyButton">Copy buttons</label>
       <span class="switch">
         <input type="checkbox" id="showCopyButton" role="switch">
         <span class="switch-track" aria-hidden="true"></span>
       </span>
     </div>
-  </fieldset>
+    <div class="toggle-row" id="geminiAutoRow" hidden>
+      <label class="setting-title" for="geminiAuto" title="For two or more words. Each such selection is sent to Gemini">Say it naturally automatically</label>
+      <span class="switch">
+        <input type="checkbox" id="geminiAuto" role="switch">
+        <span class="switch-track" aria-hidden="true"></span>
+      </span>
+    </div>
+  </section>
 
   <label class="setting setting-row">
     <span class="setting-title">Voice speed</span>

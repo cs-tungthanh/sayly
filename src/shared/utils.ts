@@ -217,8 +217,8 @@ export async function saveGeminiApiKey(key: string): Promise<void> {
 }
 
 /**
- * Whether the popup asks Gemini by itself, without a click, when the selection has more than two
- * words (off by default; it sends each such selection to Gemini)
+ * Whether the popup asks Gemini by itself, without a click, when the selection has more than one
+ * word (off by default; it sends each such selection to Gemini)
  */
 export async function getGeminiAuto(): Promise<boolean> {
   try {

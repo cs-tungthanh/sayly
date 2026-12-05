@@ -24,7 +24,7 @@ export interface PopupLook {
   dark: boolean;
   /** A Gemini API key is set and translation is on */
   gemini: boolean;
-  /** Gemini is asked without a click when the text has more than two words */
+  /** Gemini is asked without a click when the text has more than one word */
   geminiAuto: boolean;
   /** A single selected word shows its English definitions with examples */
   definitions: boolean;

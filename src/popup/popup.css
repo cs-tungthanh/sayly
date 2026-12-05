@@ -332,24 +332,27 @@ legend.setting-title + * {
   outline-offset: 1px;
 }
 
-/* A setting that belongs to the selected mode, shown under it */
-.subsetting {
+/* The on/off settings, together in one block, one per row */
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toggles[hidden],
+.toggle-row[hidden] {
+  display: none;
+}
+
+.toggle-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 4px;
-  padding: 8px 10px 8px 12px;
-  border-radius: 10px;
-  background: var(--mist);
-  font-size: 13px;
 }
 
-.subsetting[hidden] {
-  display: none;
-}
-
-.subsetting label {
+.toggle-row .setting-title {
+  margin-bottom: 0;
   cursor: pointer;
 }
 

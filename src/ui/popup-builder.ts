@@ -34,8 +34,8 @@ const readDictionarySite = cachedSetting('dictionarySite', getDictionarySite);
 const WORD_PATTERN = /([A-Za-z]+(?:['’-][A-Za-z]+)*)/;
 // The whole selection is one word, ignoring punctuation around it: "hello," → "hello"
 const SINGLE_WORD_PATTERN = new RegExp(`^[^A-Za-z]*${WORD_PATTERN.source}[^A-Za-z]*$`);
-// Gemini runs by itself only for text longer than this many words
-const GEMINI_AUTO_MIN_WORDS = 3;
+// Gemini runs by itself only for text of at least this many words
+const GEMINI_AUTO_MIN_WORDS = 2;
 
 /**
  * Popup element plus setters for content that arrives after it is shown
@@ -53,7 +53,7 @@ export interface PopupOptions {
   showCopy: boolean;
   /** The Gemini button, which translates only when clicked */
   showGemini: boolean;
-  /** Ask Gemini right away, without a click, when the text has more than two words */
+  /** Ask Gemini right away, without a click, when the text has more than one word */
   autoGemini: boolean;
   /** For a single word: its English definitions with examples, as a learner's dictionary shows them */
   showDefinitions: boolean;

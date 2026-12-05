@@ -219,7 +219,7 @@ async function renderGeminiApiKey(elements: OptionsElements): Promise<void> {
 }
 
 /**
- * Render the switch that asks Gemini without a click for selections of more than two words
+ * Render the switch that asks Gemini without a click for selections of more than one word
  */
 async function renderGeminiAuto(elements: OptionsElements): Promise<void> {
   const checkbox = elements.geminiAuto;

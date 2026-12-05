@@ -20,7 +20,10 @@ import {
   getTheme,
   saveTheme,
   getSpeechSpeed,
-  saveSpeechSpeed
+  saveSpeechSpeed,
+  getGeminiApiKey,
+  getGeminiAuto,
+  saveGeminiAuto
 } from '../shared/utils';
 import { getRequiredElement, onDOMReady, applyPageTheme, fillTranslationSelect } from '../shared/dom-helpers';
 import { createIcon, setButtonIcon } from '../ui/icons';
@@ -60,10 +63,13 @@ interface PopupElements {
   openSettings: HTMLButtonElement;
   popupModes: HTMLElement;
   popupModeHint: HTMLElement;
+  toggles: HTMLElement;
   copyButtonRow: HTMLElement;
   showCopyButton: HTMLInputElement;
   speechSpeed: HTMLSelectElement;
   targetLanguage: HTMLSelectElement;
+  geminiAutoRow: HTMLElement;
+  geminiAuto: HTMLInputElement;
   dictionarySite: HTMLSelectElement;
   themeSwitch: HTMLElement;
 }
@@ -79,10 +85,13 @@ function getPopupElements(): PopupElements {
     openSettings: getRequiredElement<HTMLButtonElement>('openSettings'),
     popupModes: getRequiredElement<HTMLElement>('popupModes'),
     popupModeHint: getRequiredElement<HTMLElement>('popupModeHint'),
+    toggles: getRequiredElement<HTMLElement>('toggles'),
     copyButtonRow: getRequiredElement<HTMLElement>('copyButtonRow'),
     showCopyButton: getRequiredElement<HTMLInputElement>('showCopyButton'),
     speechSpeed: getRequiredElement<HTMLSelectElement>('speechSpeed'),
     targetLanguage: getRequiredElement<HTMLSelectElement>('targetLanguage'),
+    geminiAutoRow: getRequiredElement<HTMLElement>('geminiAutoRow'),
+    geminiAuto: getRequiredElement<HTMLInputElement>('geminiAuto'),
     dictionarySite: getRequiredElement<HTMLSelectElement>('dictionarySite'),
     themeSwitch: getRequiredElement<HTMLElement>('themeSwitch')
   };
@@ -142,6 +151,13 @@ async function renderSite(elements: PopupElements): Promise<void> {
 }
 
 /**
+ * Show the switches block only while at least one of its switches applies
+ */
+function updateToggles(elements: PopupElements): void {
+  elements.toggles.hidden = elements.copyButtonRow.hidden && elements.geminiAutoRow.hidden;
+}
+
+/**
  * Build the segmented control for what happens when text is selected
  */
 async function renderPopupMode(elements: PopupElements): Promise<void> {
@@ -151,6 +167,7 @@ async function renderPopupMode(elements: PopupElements): Promise<void> {
   const showModeDetails = (mode: PopupMode) => {
     elements.popupModeHint.textContent = MODE_CHOICES.find(choice => choice.mode === mode)?.hint ?? '';
     elements.copyButtonRow.hidden = mode === POPUP_MODES.NONE;
+    updateToggles(elements);
   };
 
   elements.showCopyButton.checked = showCopy;
@@ -205,6 +222,19 @@ async function renderTargetLanguage(elements: PopupElements): Promise<void> {
 
   select.value = await getTargetLanguage();
   select.addEventListener('change', () => saveTargetLanguage(select.value));
+}
+
+/**
+ * Show the switch that asks Gemini without a click; only with a Gemini key, since it does nothing without one
+ */
+async function renderGeminiAuto(elements: PopupElements): Promise<void> {
+  const [key, auto] = await Promise.all([getGeminiApiKey(), getGeminiAuto()]);
+  if (!key) return;
+
+  elements.geminiAuto.checked = auto;
+  elements.geminiAuto.addEventListener('change', () => saveGeminiAuto(elements.geminiAuto.checked));
+  elements.geminiAutoRow.hidden = false;
+  updateToggles(elements);
 }
 
 /**
@@ -268,6 +298,7 @@ async function initPopup(): Promise<void> {
     renderPopupMode(elements),
     renderSpeechSpeed(elements),
     renderTargetLanguage(elements),
+    renderGeminiAuto(elements),
     renderDictionarySite(elements),
     renderTheme(elements)
   ]);
