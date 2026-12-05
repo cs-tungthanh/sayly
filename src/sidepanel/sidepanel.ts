@@ -42,6 +42,7 @@ async function show(text: string, result: HTMLElement, empty: HTMLElement): Prom
   const popup = createPopup(text, () => clear(result, empty), {
     showCopy: look.showCopy,
     showGemini: look.gemini,
+    autoGemini: look.geminiAuto,
     showDefinitions: look.definitions
   });
   popup.element.classList.toggle(DARK_THEME_CSS_CLASS, look.dark);

@@ -12,6 +12,8 @@ import {
   saveTargetLanguage,
   getGeminiApiKey,
   saveGeminiApiKey,
+  getGeminiAuto,
+  saveGeminiAuto,
   getPopupMode,
   savePopupMode,
   getDictionarySite,
@@ -82,6 +84,7 @@ interface OptionsElements {
   targetLanguage: HTMLSelectElement | null;
   geminiApiKey: HTMLInputElement | null;
   geminiApiKeyLink: HTMLAnchorElement | null;
+  geminiAuto: HTMLInputElement | null;
   popupMode: HTMLSelectElement | null;
   dictionarySite: HTMLSelectElement | null;
   showCopyButton: HTMLInputElement | null;
@@ -113,6 +116,7 @@ function getOptionsElements(): OptionsElements {
     targetLanguage: getOptionalElement<HTMLSelectElement>('targetLanguage'),
     geminiApiKey: getOptionalElement<HTMLInputElement>('geminiApiKey'),
     geminiApiKeyLink: getOptionalElement<HTMLAnchorElement>('geminiApiKeyLink'),
+    geminiAuto: getOptionalElement<HTMLInputElement>('geminiAuto'),
     popupMode: getOptionalElement<HTMLSelectElement>('popupMode'),
     dictionarySite: getOptionalElement<HTMLSelectElement>('dictionarySite'),
     showCopyButton: getOptionalElement<HTMLInputElement>('showCopyButton'),
@@ -212,6 +216,19 @@ async function renderGeminiApiKey(elements: OptionsElements): Promise<void> {
   input.value = await getGeminiApiKey();
   // Saved on every edit: a pasted key is kept even if the tab is closed without leaving the field
   input.addEventListener('input', () => saveGeminiApiKey(input.value));
+}
+
+/**
+ * Render the switch that asks Gemini without a click for selections of more than two words
+ */
+async function renderGeminiAuto(elements: OptionsElements): Promise<void> {
+  const checkbox = elements.geminiAuto;
+  if (!checkbox) {
+    return;
+  }
+
+  checkbox.checked = await getGeminiAuto();
+  checkbox.addEventListener('change', () => saveGeminiAuto(checkbox.checked));
 }
 
 /**
@@ -578,6 +595,7 @@ async function initOptions(): Promise<void> {
     renderSpeechSpeed(elements),
     renderTargetLanguage(elements),
     renderGeminiApiKey(elements),
+    renderGeminiAuto(elements),
     renderYouTubeSeekSeconds(elements),
     renderYouTubeShortcutsEnabled(elements),
     renderYouTubeAutoLoadCaptions(elements),

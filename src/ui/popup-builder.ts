@@ -34,6 +34,8 @@ const readDictionarySite = cachedSetting('dictionarySite', getDictionarySite);
 const WORD_PATTERN = /([A-Za-z]+(?:['’-][A-Za-z]+)*)/;
 // The whole selection is one word, ignoring punctuation around it: "hello," → "hello"
 const SINGLE_WORD_PATTERN = new RegExp(`^[^A-Za-z]*${WORD_PATTERN.source}[^A-Za-z]*$`);
+// Gemini runs by itself only for text longer than this many words
+const GEMINI_AUTO_MIN_WORDS = 3;
 
 /**
  * Popup element plus setters for content that arrives after it is shown
@@ -51,6 +53,8 @@ export interface PopupOptions {
   showCopy: boolean;
   /** The Gemini button, which translates only when clicked */
   showGemini: boolean;
+  /** Ask Gemini right away, without a click, when the text has more than two words */
+  autoGemini: boolean;
   /** For a single word: its English definitions with examples, as a learner's dictionary shows them */
   showDefinitions: boolean;
 }
@@ -61,7 +65,7 @@ export interface PopupOptions {
 export function createPopup(
   text: string,
   onClose: () => void,
-  { showCopy, showGemini, showDefinitions }: PopupOptions
+  { showCopy, showGemini, autoGemini, showDefinitions }: PopupOptions
 ): PronunciationPopup {
   const popup = document.createElement('div');
   popup.className = POPUP_CSS_CLASS;
@@ -143,7 +147,7 @@ export function createPopup(
   // Placeholder keeps the layout stable while the translation is in flight
   const translationSlot = createSkeleton('elang-popup-skeleton-translation');
   contentWrapper.appendChild(translationSlot);
-  if (showGemini) contentWrapper.appendChild(createGeminiSection(text));
+  if (showGemini) contentWrapper.appendChild(createGeminiSection(text, autoGemini && countWords(text) >= GEMINI_AUTO_MIN_WORDS));
   // A single word's English definitions come after its translation
   if (singleWord && showDefinitions) contentWrapper.appendChild(createDefinitionsSection(singleWord));
 
@@ -572,8 +576,9 @@ function createTranslationDisplay(translation: TranslationResult): HTMLElement {
 /**
  * Create the Gemini button; clicking it asks Gemini for a natural, spoken translation and shows it
  * in the button's place. On failure the reason shows above the button, so it can be tried again.
+ * @param autoRun Ask right away, as if the button were clicked
  */
-function createGeminiSection(text: string): HTMLElement {
+function createGeminiSection(text: string, autoRun: boolean): HTMLElement {
   const section = document.createElement('div');
   section.className = 'elang-popup-gemini';
 
@@ -584,8 +589,7 @@ function createGeminiSection(text: string): HTMLElement {
   label.textContent = UI_LABELS.GEMINI_BUTTON;
   button.append(createIcon(ICONS.GEMINI, 14), label);
 
-  button.addEventListener('click', async (e) => {
-    e.stopPropagation();
+  const ask = async () => {
     if (button.classList.contains('elang-gemini-busy')) return;
 
     // The button stays while Gemini answers, its border flowing, so the wait has a clear owner
@@ -613,10 +617,23 @@ function createGeminiSection(text: string): HTMLElement {
       section.replaceChildren(error, button);
     }
     if (popup) easeHeight(popup, before);
+  };
+
+  button.addEventListener('click', (e) => {
+    e.stopPropagation();
+    ask();
   });
 
   section.appendChild(button);
+  if (autoRun) ask();
   return section;
+}
+
+/**
+ * Count the words in text, split on whitespace
+ */
+function countWords(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length;
 }
 
 /**

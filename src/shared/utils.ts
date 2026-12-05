@@ -217,6 +217,28 @@ export async function saveGeminiApiKey(key: string): Promise<void> {
 }
 
 /**
+ * Whether the popup asks Gemini by itself, without a click, when the selection has more than two
+ * words (off by default; it sends each such selection to Gemini)
+ */
+export async function getGeminiAuto(): Promise<boolean> {
+  try {
+    const { geminiAuto } = await chrome.storage.local.get('geminiAuto');
+    return geminiAuto === true;
+  } catch (error) {
+    console.error(`${LOG_PREFIX} Failed to read storage:`, error);
+    return false;
+  }
+}
+
+export async function saveGeminiAuto(auto: boolean): Promise<void> {
+  try {
+    await chrome.storage.local.set({ geminiAuto: auto });
+  } catch (error) {
+    console.error(`${LOG_PREFIX} Failed to save to storage:`, error);
+  }
+}
+
+/**
  * Get what happens when text is selected
  * @returns The stored popup mode, or the default when unset or unknown
  */
