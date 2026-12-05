@@ -37,7 +37,7 @@
   article { padding: 44px 56px; font-family: Georgia, 'Times New Roman', serif; color: var(--article); font-size: 18.5px; line-height: 1.78; }
   article h2 { font-size: 31px; line-height: 1.2; margin: 0 0 16px; }
   article p { margin: 0 0 14px; }
-  .toolbar { z-index: 2147483647; position: absolute; left: 896px; top: 104px; width: 320px; border: none; border-radius: 12px; box-shadow: 0 16px 40px -8px var(--shadow), 0 0 0 1px var(--bar-line); background: var(--frame); }
+  .toolbar { z-index: 2147483647; position: absolute; left: 856px; top: 104px; width: 360px; border: none; border-radius: 12px; box-shadow: 0 16px 40px -8px var(--shadow), 0 0 0 1px var(--bar-line); background: var(--frame); }
 </style>
 </head>
 <body>
@@ -65,7 +65,7 @@
     1: { headline: 'Hear any word, see its IPA', sub: 'Select a word to hear it, read its translation and see what it means in English, right where you read.', select: ['p1', 'Pronunciation'] },
     2: { headline: 'Every word in a sentence', sub: 'Select a sentence to hear it and read the translation. Tap any word for its own IPA.', select: ['p1', null], clickWord: 'confidence', popupLeft: 590 },
     3: { headline: 'Your popup, your way', sub: 'Open the popup right away, or show a small icon to click first. Pick your language and dictionary.', select: ['p2', 'booked'], toolbar: true },
-    4: { headline: 'Easy on the eyes at night', sub: 'Light, dark, or match your system.', select: ['p2', 'Small details make a big difference.'], toolbar: true, dark: true, popupLeft: 496 }
+    4: { headline: 'Easy on the eyes at night', sub: 'Light, dark, or match your system.', select: ['p2', 'Small details make a big difference.'], toolbar: true, dark: true, popupLeft: 456 }
   };
   const params = new URLSearchParams(location.search);
   const shot = SHOTS[params.get('shot') || '1'];
@@ -80,7 +80,7 @@
     frame.src = 'ext/toolbar.html' + location.search;
     frame.style.height = '560px';
     frame.addEventListener('load', () => {
-      const fit = () => { frame.style.height = frame.contentDocument.documentElement.scrollHeight + 'px'; };
+      const fit = () => { frame.style.height = frame.contentDocument.body.scrollHeight + 'px'; };
       fit();
       setTimeout(fit, 300);
     });
