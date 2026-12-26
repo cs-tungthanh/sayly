@@ -5,11 +5,24 @@
 import { SELECTION_MAX_CHARS } from '../constants/app-constants';
 
 /**
+ * Trim selected text and drop its empty lines, keeping one line break between lines: a selection
+ * across paragraphs brings blank lines (often holding only spaces) between them
+ */
+export function cleanSelectedText(text: string): string {
+  return text
+    .split(/\r\n?|\n/)
+    .map(line => line.trimEnd())
+    .filter(line => line.trim())
+    .join('\n')
+    .trim();
+}
+
+/**
  * Get the selected text from the page, cut at a word to at most SELECTION_MAX_CHARS with an ellipsis
  */
 export function getSelectedText(): string {
   const selection = window.getSelection();
-  const text = selection ? selection.toString().trim() : '';
+  const text = selection ? cleanSelectedText(selection.toString()) : '';
   if (text.length <= SELECTION_MAX_CHARS) return text;
 
   // One character is left for the ellipsis

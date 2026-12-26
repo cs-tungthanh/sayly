@@ -15,6 +15,7 @@ import {
   SIDE_PANEL_TEXT_KEY
 } from '../constants/app-constants';
 import { LOG_PREFIX, UI_LABELS } from '../constants/messages';
+import { cleanSelectedText } from '../ui/selection-helper';
 import { OFFSCREEN_TARGET, TTS_MESSAGES, SpeechStatus } from '../speech/tts-messages';
 
 // Shared while a createDocument call is in flight; creating a second document throws
@@ -104,7 +105,7 @@ if (chrome.sidePanel && chrome.contextMenus) {
   chrome.contextMenus.onClicked.addListener((info, tab) => {
     if (info.menuItemId !== CONTEXT_MENU_PRONOUNCE_ID) return;
     console.info(`${LOG_PREFIX} Menu clicked`, { tabId: tab?.id, windowId: tab?.windowId, hasText: Boolean(info.selectionText) });
-    const text = info.selectionText?.trim();
+    const text = cleanSelectedText(info.selectionText ?? '');
     if (!text) return;
 
     // The panel reads the text when it opens and follows later changes; `at` makes the same text

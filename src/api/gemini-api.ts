@@ -15,6 +15,7 @@ import {
 } from '../constants/app-constants';
 import { PromiseCache } from '../shared/promise-cache';
 import { getGeminiApiKey } from '../shared/utils';
+import { cleanSelectedText } from '../ui/selection-helper';
 
 const geminiCache = new PromiseCache<string>(TRANSLATION_CACHE_SIZE);
 
@@ -38,10 +39,10 @@ function readAnswer(data: any): string {
   if (blockReason) throw new Error(`Gemini blocked the text (${blockReason})`);
 
   const parts: unknown[] = data?.candidates?.[0]?.content?.parts ?? [];
-  const text = parts
-    .map((part: any) => (part && !part.thought && typeof part.text === 'string' ? part.text : ''))
-    .join('')
-    .trim();
+  // Gemini puts a blank line between paragraphs; drop it so the answer is laid out like the selection
+  const text = cleanSelectedText(
+    parts.map((part: any) => (part && !part.thought && typeof part.text === 'string' ? part.text : '')).join('')
+  );
   if (!text) throw new Error(`Gemini returned no text (${data?.candidates?.[0]?.finishReason ?? 'unknown reason'})`);
   return text;
 }
