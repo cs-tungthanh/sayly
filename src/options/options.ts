@@ -8,6 +8,10 @@ import {
   isSiteEnabled,
   toggleSite,
   removeSite,
+  getAutoPlay,
+  saveAutoPlay,
+  getAutoPlaySites,
+  removeAutoPlaySite,
   getTargetLanguage,
   saveTargetLanguage,
   getGeminiApiKey,
@@ -81,6 +85,8 @@ interface OptionsElements {
   enableToggle: HTMLInputElement | null;
   toggleLabel: HTMLElement | null;
   disabledSitesList: HTMLElement | null;
+  autoPlay: HTMLInputElement | null;
+  autoPlaySitesList: HTMLElement | null;
   targetLanguage: HTMLSelectElement | null;
   geminiApiKey: HTMLInputElement | null;
   geminiApiKeyLink: HTMLAnchorElement | null;
@@ -113,6 +119,8 @@ function getOptionsElements(): OptionsElements {
     enableToggle: getOptionalElement<HTMLInputElement>('enableToggle'),
     toggleLabel: getOptionalElement<HTMLElement>('toggleLabel'),
     disabledSitesList: getOptionalElement<HTMLElement>('disabledSitesList'),
+    autoPlay: getOptionalElement<HTMLInputElement>('autoPlay'),
+    autoPlaySitesList: getOptionalElement<HTMLElement>('autoPlaySitesList'),
     targetLanguage: getOptionalElement<HTMLSelectElement>('targetLanguage'),
     geminiApiKey: getOptionalElement<HTMLInputElement>('geminiApiKey'),
     geminiApiKeyLink: getOptionalElement<HTMLAnchorElement>('geminiApiKeyLink'),
@@ -567,6 +575,38 @@ async function renderDisabledSites(elements: OptionsElements, hostname: string |
 }
 
 /**
+ * Render the auto-play default and the sites that play differently; the list follows the toolbar popup's switch
+ */
+async function renderAutoPlay(elements: OptionsElements): Promise<void> {
+  const { autoPlay: checkbox, autoPlaySitesList: list } = elements;
+  if (!checkbox || !list) {
+    return;
+  }
+
+  const renderList = async () => {
+    const sites = await getAutoPlaySites();
+    const names = Object.keys(sites).sort();
+    if (names.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'empty-message';
+      empty.textContent = ERROR_MESSAGES.NO_AUTO_PLAY_SITES;
+      list.replaceChildren(empty);
+      return;
+    }
+    list.replaceChildren(...names.map(site =>
+      createSiteItem(`${site}: ${sites[site] ? UI_LABELS.AUTO_PLAY_SITE_ON : UI_LABELS.AUTO_PLAY_SITE_OFF}`, () => removeAutoPlaySite(site))
+    ));
+  };
+
+  checkbox.checked = await getAutoPlay();
+  checkbox.addEventListener('change', () => saveAutoPlay(checkbox.checked));
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'local' && 'autoPlaySites' in changes) renderList();
+  });
+  await renderList();
+}
+
+/**
  * Re-render everything that depends on the disabled sites list
  */
 async function renderAll(elements: OptionsElements, hostname: string | null): Promise<void> {
@@ -596,6 +636,7 @@ async function initOptions(): Promise<void> {
     renderTargetLanguage(elements),
     renderGeminiApiKey(elements),
     renderGeminiAuto(elements),
+    renderAutoPlay(elements),
     renderYouTubeSeekSeconds(elements),
     renderYouTubeShortcutsEnabled(elements),
     renderYouTubeAutoLoadCaptions(elements),

@@ -23,7 +23,11 @@ import {
   saveSpeechSpeed,
   getGeminiApiKey,
   getGeminiAuto,
-  saveGeminiAuto
+  saveGeminiAuto,
+  getAutoPlay,
+  getAutoPlaySites,
+  isAutoPlayOn,
+  saveAutoPlayForSite
 } from '../shared/utils';
 import { getRequiredElement, onDOMReady, applyPageTheme, fillTranslationSelect } from '../shared/dom-helpers';
 import { createIcon, setButtonIcon } from '../ui/icons';
@@ -70,6 +74,9 @@ interface PopupElements {
   targetLanguage: HTMLSelectElement;
   geminiAutoRow: HTMLElement;
   geminiAuto: HTMLInputElement;
+  autoPlayRow: HTMLElement;
+  autoPlay: HTMLInputElement;
+  autoPlayHint: HTMLElement;
   dictionarySite: HTMLSelectElement;
   themeSwitch: HTMLElement;
 }
@@ -92,6 +99,9 @@ function getPopupElements(): PopupElements {
     targetLanguage: getRequiredElement<HTMLSelectElement>('targetLanguage'),
     geminiAutoRow: getRequiredElement<HTMLElement>('geminiAutoRow'),
     geminiAuto: getRequiredElement<HTMLInputElement>('geminiAuto'),
+    autoPlayRow: getRequiredElement<HTMLElement>('autoPlayRow'),
+    autoPlay: getRequiredElement<HTMLInputElement>('autoPlay'),
+    autoPlayHint: getRequiredElement<HTMLElement>('autoPlayHint'),
     dictionarySite: getRequiredElement<HTMLSelectElement>('dictionarySite'),
     themeSwitch: getRequiredElement<HTMLElement>('themeSwitch')
   };
@@ -148,13 +158,43 @@ async function renderSite(elements: PopupElements): Promise<void> {
     await toggleSite(hostname, newState);
     await notifyContentScript(hostname, newState);
   });
+
+  await renderAutoPlay(elements, hostname);
+}
+
+/**
+ * Show this site's auto-play switch; a site switched like the default just follows the default
+ */
+async function renderAutoPlay(elements: PopupElements, hostname: string): Promise<void> {
+  const [defaultOn, sites] = await Promise.all([getAutoPlay(), getAutoPlaySites()]);
+  const showHint = (on: boolean) => {
+    elements.autoPlayHint.textContent = on === defaultOn ? UI_LABELS.AUTO_PLAY_FOLLOWS_DEFAULT : UI_LABELS.AUTO_PLAY_OWN_CHOICE;
+  };
+
+  elements.autoPlay.checked = isAutoPlayOn(hostname, defaultOn, sites);
+  showHint(elements.autoPlay.checked);
+  elements.autoPlay.addEventListener('change', () => {
+    showHint(elements.autoPlay.checked);
+    saveAutoPlayForSite(hostname, elements.autoPlay.checked);
+  });
+  elements.autoPlayRow.dataset.site = 'true';
+  updateAutoPlayRow(elements);
+}
+
+/**
+ * Auto-play needs a popup, and a website to remember the choice for
+ */
+function updateAutoPlayRow(elements: PopupElements): void {
+  const { site } = elements.autoPlayRow.dataset;
+  elements.autoPlayRow.hidden = site !== 'true' || elements.popupModes.dataset.mode === POPUP_MODES.NONE;
+  updateToggles(elements);
 }
 
 /**
  * Show the switches block only while at least one of its switches applies
  */
 function updateToggles(elements: PopupElements): void {
-  elements.toggles.hidden = elements.copyButtonRow.hidden && elements.geminiAutoRow.hidden;
+  elements.toggles.hidden = elements.copyButtonRow.hidden && elements.autoPlayRow.hidden && elements.geminiAutoRow.hidden;
 }
 
 /**
@@ -167,7 +207,8 @@ async function renderPopupMode(elements: PopupElements): Promise<void> {
   const showModeDetails = (mode: PopupMode) => {
     elements.popupModeHint.textContent = MODE_CHOICES.find(choice => choice.mode === mode)?.hint ?? '';
     elements.copyButtonRow.hidden = mode === POPUP_MODES.NONE;
-    updateToggles(elements);
+    elements.popupModes.dataset.mode = mode;
+    updateAutoPlayRow(elements);
   };
 
   elements.showCopyButton.checked = showCopy;

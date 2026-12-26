@@ -15,6 +15,7 @@ export const ERROR_MESSAGES = {
   ERROR_LOADING: 'Error loading',
   UNABLE_TO_DETECT: 'Unable to detect current site',
   NO_SITES_DISABLED: 'No sites disabled yet',
+  NO_AUTO_PLAY_SITES: 'Every site follows the setting above',
 } as const;
 
 export const UI_LABELS = {
@@ -22,6 +23,13 @@ export const UI_LABELS = {
   PLAY_TOOLTIP: 'Read out loud',
   STOP_TOOLTIP: 'Stop',
   SPEED_TOOLTIP: 'Voice speed',
+  AUTO_PLAY_BUTTON: 'Auto',
+  AUTO_PLAY_LABEL: 'Play sound automatically',
+  // Two-line tooltips; {where} is "this site", or "every site" in the side panel
+  AUTO_PLAY_TIP_ON: 'Auto-play is on\nClick to stop reading text aloud automatically on {where}',
+  AUTO_PLAY_TIP_OFF: 'Auto-play is off\nClick to hear text read aloud automatically on {where}',
+  AUTO_PLAY_THIS_SITE: 'this site',
+  AUTO_PLAY_EVERY_SITE: 'every site',
   ENABLED: 'Enabled',
   DISABLED: 'Disabled',
   DRAG_TOOLTIP: 'Drag to move',
@@ -50,6 +58,10 @@ export const UI_LABELS = {
   POPUP_MODE_NONE: "Don't display",
   SITE_ON: 'On for this site',
   SITE_OFF: 'Off for this site',
+  AUTO_PLAY_FOLLOWS_DEFAULT: 'On this site, like the default',
+  AUTO_PLAY_OWN_CHOICE: 'On this site only',
+  AUTO_PLAY_SITE_ON: 'plays automatically',
+  AUTO_PLAY_SITE_OFF: "doesn't play automatically",
   BROWSER_PAGE: 'Browser page',
   BROWSER_PAGE_STATUS: "Sayly can't run on browser pages",
   ALL_SETTINGS: 'All settings',

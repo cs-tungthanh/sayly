@@ -2,7 +2,7 @@
  * Lucide SVG icons for popup buttons (only the icons imported here are bundled)
  */
 
-import { createElement, AudioLines, BookOpen, Check, Copy, GripHorizontal, Minus, Plus, Search, Sparkles, Square, Volume2, X } from 'lucide';
+import { createElement, AudioLines, BookOpen, Check, Copy, GripHorizontal, Minus, Plus, Search, Sparkles, Square, Volume2, VolumeOff, X } from 'lucide';
 import type { IconNode } from 'lucide';
 
 export const ICONS = {
@@ -17,7 +17,9 @@ export const ICONS = {
   LESS: Minus,
   MORE: Plus,
   GEMINI: Sparkles,
-  SEARCH: Search
+  SEARCH: Search,
+  AUTO_PLAY_ON: Volume2,
+  AUTO_PLAY_OFF: VolumeOff
 } as const;
 
 /**

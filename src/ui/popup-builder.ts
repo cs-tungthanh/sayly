@@ -24,7 +24,7 @@ import { makeDraggable } from './draggable';
 import { ICONS, createIcon, setButtonIcon } from './icons';
 import type { IconNode } from 'lucide';
 import { speechService } from '../speech/speech-service';
-import { getDictionarySite, getSpeechSpeed, saveSpeechSpeed } from '../shared/utils';
+import { getDictionarySite, getSpeechSpeed, saveSpeechSpeed, saveAutoPlay, saveAutoPlayForSite } from '../shared/utils';
 import { cachedSetting } from '../shared/settings-cache';
 import { isVietnamese } from '../text/text-processor';
 
@@ -43,6 +43,8 @@ const GEMINI_AUTO_MIN_WORDS = 2;
 export interface PronunciationPopup {
   element: HTMLElement;
   setTranslation: (translation: TranslationResult | null) => void;
+  /** Play the text, as its play button does; nothing for text with no pronunciation (Vietnamese) */
+  play: () => void;
 }
 
 /**
@@ -57,6 +59,10 @@ export interface PopupOptions {
   autoGemini: boolean;
   /** For a single word: its English definitions with examples, as a learner's dictionary shows them */
   showDefinitions: boolean;
+  /** Whether auto-play is on, for the header's switch */
+  autoPlay: boolean;
+  /** The site the switch saves for; null (the side panel) saves the default */
+  site: string | null;
 }
 
 /**
@@ -65,7 +71,7 @@ export interface PopupOptions {
 export function createPopup(
   text: string,
   onClose: () => void,
-  { showCopy, showGemini, autoGemini, showDefinitions }: PopupOptions
+  { showCopy, showGemini, autoGemini, showDefinitions, autoPlay, site }: PopupOptions
 ): PronunciationPopup {
   const popup = document.createElement('div');
   popup.className = POPUP_CSS_CLASS;
@@ -85,9 +91,15 @@ export function createPopup(
   // Vietnamese text has no English pronunciation to show: it is only translated, into English
   const vietnamese = isVietnamese(text);
   const singleWord = vietnamese ? undefined : text.match(SINGLE_WORD_PATTERN)?.[1];
+  // The play button for the whole text: beside a single word, or beside the sentence
+  const playButton = vietnamese ? null : createPlayButton(singleWord ?? text);
   if (!vietnamese) {
     speechService.warmUp();
-    dragHandle.appendChild(createSpeedPicker());
+    const tools = document.createElement('div');
+    tools.className = 'elang-popup-header-tools';
+    tools.append(createAutoPlaySwitch(autoPlay, site), createSpeedPicker());
+    // Before the close button, so it stays last on the right and last in tab order
+    dragHandle.insertBefore(tools, dragHandle.lastElementChild);
   }
 
   // Copies what is hard to select by hand: a word with its IPA, or the text with its translation
@@ -101,7 +113,7 @@ export function createPopup(
 
   if (singleWord) {
     // One word: show its IPA, play and dictionary link, like the bubble a clicked word opens
-    contentWrapper.appendChild(createWordHeader(singleWord, copyButton, (found) => (ipa = found)));
+    contentWrapper.appendChild(createWordHeader(singleWord, copyButton, (found) => (ipa = found), playButton ?? undefined));
   } else {
     // Several words: each word opens its pronunciation bubble; Vietnamese is shown as plain text
     const wordBubble = vietnamese ? null : createWordBubble(popup);
@@ -113,7 +125,7 @@ export function createPopup(
     // Play and copy buttons beside the text
     const actions = document.createElement('div');
     actions.className = 'elang-popup-source-actions';
-    if (!vietnamese) actions.appendChild(createPlayButton(text));
+    if (playButton) actions.appendChild(playButton);
     if (copyButton) actions.appendChild(copyButton);
     actions.appendChild(createGoogleSearchLink(text));
     sourceRow.appendChild(actions);
@@ -156,6 +168,9 @@ export function createPopup(
     setTranslation: (translation) => {
       translationText = translation?.text ?? null;
       replaceSlot(translationSlot, translation ? createTranslationDisplay(translation) : null);
+    },
+    play: () => {
+      if (playButton && !playButton.classList.contains('elang-play-button-playing')) playButton.click();
     }
   };
 }
@@ -351,6 +366,40 @@ function createDragHandle(onClose: () => void): HTMLElement {
 }
 
 /**
+ * Create the header's auto-play switch: one click turns auto-play on or off for this site,
+ * the same choice as the toolbar popup's "Play sound automatically"
+ */
+function createAutoPlaySwitch(on: boolean, site: string | null): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'elang-popup-auto-play';
+  button.setAttribute('aria-label', UI_LABELS.AUTO_PLAY_LABEL);
+
+  const where = site ? UI_LABELS.AUTO_PLAY_THIS_SITE : UI_LABELS.AUTO_PLAY_EVERY_SITE;
+  const show = (value: boolean) => {
+    button.setAttribute('aria-pressed', String(value));
+    button.title = (value ? UI_LABELS.AUTO_PLAY_TIP_ON : UI_LABELS.AUTO_PLAY_TIP_OFF).replace('{where}', where);
+    button.replaceChildren(createIcon(value ? ICONS.AUTO_PLAY_ON : ICONS.AUTO_PLAY_OFF, 12), UI_LABELS.AUTO_PLAY_BUTTON);
+  };
+  show(on);
+
+  button.addEventListener('click', (e) => {
+    e.stopPropagation();
+    on = !on;
+    show(on);
+    if (site) saveAutoPlayForSite(site, on);
+    else saveAutoPlay(on);
+
+    // The pill pops, so the change is seen
+    button.classList.remove('elang-popup-auto-play-changed');
+    void button.offsetWidth;
+    button.classList.add('elang-popup-auto-play-changed');
+  });
+
+  return button;
+}
+
+/**
  * Create the header's voice speed picker. It saves the same setting as the toolbar popup's picker,
  * so the next play, here or anywhere, uses it
  */
@@ -467,7 +516,8 @@ function pointDictionaryLink(link: HTMLAnchorElement, word: string): void {
 function createWordHeader(
   word: string,
   copyButton: HTMLElement | null,
-  onIpa?: (ipa: string | null) => void
+  onIpa?: (ipa: string | null) => void,
+  playButton: HTMLElement = createPlayButton(word)
 ): HTMLElement {
   const header = document.createElement('div');
   header.className = 'elang-popup-word-header';
@@ -491,7 +541,7 @@ function createWordHeader(
   details.appendChild(ipaLabel);
   header.appendChild(details);
 
-  header.appendChild(createPlayButton(word));
+  header.appendChild(playButton);
   if (copyButton) header.appendChild(copyButton);
   header.appendChild(createDictionaryLink('elang-play-button', 14, word));
   header.appendChild(createGoogleSearchLink(word));

@@ -262,15 +262,22 @@
   pointer-events: none;
 }
 
-.elang-popup-drag-handle .elang-icon {
-  margin: 0 auto;
+/* The grip sits at the left, in line with the content below (4px padding + 12px = 16px);
+   the controls fill the right, so the bar grows with them and keeps 4px above and below */
+.elang-popup-drag-handle > .elang-icon {
+  flex: none;
+  margin: 0 auto 0 12px;
 }
 
 .elang-popup-drag-handle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  box-sizing: border-box;
   background: linear-gradient(to bottom, var(--elang-handle-top), var(--elang-handle-bottom));
   border-bottom: 1px solid var(--elang-handle-line);
   padding: 4px;
-  text-align: center;
   cursor: move;
   user-select: none;
   font-size: 10px;
@@ -280,9 +287,7 @@
 }
 
 .elang-popup-close-button {
-  position: absolute;
-  top: 2px;
-  right: 4px;
+  flex: none;
   width: 20px;
   height: 20px;
   border: none;
@@ -311,11 +316,55 @@
   transition-duration: 60ms;
 }
 
-/* Voice speed picker, at the header's right, just before the close button */
+/* Auto-play switch and speed picker, left of the close button */
+.elang-popup-header-tools {
+  display: flex;
+  gap: 4px;
+}
+
+/* Grey like the speed picker in both states; the icon (speaker or muted) shows which */
+.elang-popup-auto-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-sizing: border-box;
+  height: 20px;
+  margin: 0;
+  padding: 0 7px 0 6px;
+  border: none;
+  border-radius: 10px;
+  background: var(--elang-close-bg);
+  color: var(--elang-close-text);
+  font: 600 11px/20px system-ui, -apple-system, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--elang-dur-base),
+    color var(--elang-dur-base);
+}
+
+.elang-popup-auto-play:hover {
+  background: var(--elang-accent-soft);
+  color: var(--elang-accent);
+}
+
+.elang-popup-auto-play-changed {
+  animation: elang-auto-play-pop 260ms ease-out;
+}
+
+@keyframes elang-auto-play-pop {
+  40% {
+    transform: scale(1.12);
+  }
+}
+
+.elang-popup-auto-play:focus-visible {
+  outline: 2px solid var(--elang-accent-ring);
+  outline-offset: 1px;
+}
+
 .elang-popup-speed {
-  position: absolute;
-  top: 2px;
-  right: 28px;
   box-sizing: border-box;
   height: 20px;
   margin: 0;

@@ -5,7 +5,10 @@
 import { requestTranslation, isGeminiAvailable } from '../api/translation-client';
 import { createPopup } from './popup-builder';
 import { popupManager, type PopupRemoveListener, type PopupAnchor } from './popup-manager';
-import { getShowCopyButton, getShowDefinitions, getGeminiAuto, getPopupSize, savePopupSize, getTheme, isDarkTheme } from '../shared/utils';
+import {
+  getShowCopyButton, getShowDefinitions, getGeminiAuto, getPopupSize, savePopupSize, getTheme, isDarkTheme,
+  getAutoPlay, getAutoPlaySites, isAutoPlayOn, normalizeHostname
+} from '../shared/utils';
 import { makeResizable, applySavedSize, type PopupSize } from './resizable';
 import { cachedSetting } from '../shared/settings-cache';
 import { DARK_THEME_CSS_CLASS } from '../constants/app-constants';
@@ -15,6 +18,8 @@ const readTheme = cachedSetting('theme', getTheme);
 const readShowDefinitions = cachedSetting('showDefinitions', getShowDefinitions);
 const readPopupSize = cachedSetting('popupSize', getPopupSize);
 const readGeminiAuto = cachedSetting('geminiAuto', getGeminiAuto);
+const readAutoPlay = cachedSetting('autoPlay', getAutoPlay);
+const readAutoPlaySites = cachedSetting('autoPlaySites', getAutoPlaySites);
 
 /**
  * Settings that shape a popup, read once per popup
@@ -30,18 +35,34 @@ export interface PopupLook {
   definitions: boolean;
   /** The size the user resized popups to, or null for the default */
   size: PopupSize | null;
+  /** The text plays as soon as the popup opens, on this site */
+  autoPlay: boolean;
+  /** This page's site, or null outside websites (the side panel) */
+  site: string | null;
+}
+
+/**
+ * This page's site for per-site settings, or null where Sayly runs on its own page (the side panel)
+ */
+function currentSite(): string | null {
+  const { protocol, hostname } = window.location;
+  return protocol === 'http:' || protocol === 'https:' ? normalizeHostname(hostname) : null;
 }
 
 export async function readPopupLook(): Promise<PopupLook> {
-  const [showCopy, theme, gemini, geminiAuto, definitions, size] = await Promise.all([
+  const [showCopy, theme, gemini, geminiAuto, definitions, size, autoPlayDefault, autoPlaySites] = await Promise.all([
     readShowCopyButton(),
     readTheme(),
     isGeminiAvailable(),
     readGeminiAuto(),
     readShowDefinitions(),
-    readPopupSize()
+    readPopupSize(),
+    readAutoPlay(),
+    readAutoPlaySites()
   ]);
-  return { showCopy, dark: isDarkTheme(theme), gemini, geminiAuto, definitions, size };
+  const site = currentSite();
+  const autoPlay = isAutoPlayOn(site, autoPlayDefault, autoPlaySites);
+  return { showCopy, dark: isDarkTheme(theme), gemini, geminiAuto, definitions, size, autoPlay, site };
 }
 
 /**
@@ -58,13 +79,17 @@ export function openTextPopup(
     showCopy: look.showCopy,
     showGemini: look.gemini,
     autoGemini: look.geminiAuto,
-    showDefinitions: look.definitions
+    showDefinitions: look.definitions,
+    autoPlay: look.autoPlay,
+    site: look.site
   });
   popup.element.classList.toggle(DARK_THEME_CSS_CLASS, look.dark);
   // Sized before it is placed, so it is kept inside the window at that size
   if (look.size) applySavedSize(popup.element, look.size);
   makeResizable(popup.element, savePopupSize);
   popupManager.showPopup(popup.element, position, onRemove);
+  // After showing: replacing the previous popup stops whatever it was playing
+  if (look.autoPlay) popup.play();
 
   // A newer popup may have replaced this one before the request returned
   const isStillShown = () => popupManager.getCurrentPopup() === popup.element;

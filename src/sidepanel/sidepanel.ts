@@ -43,12 +43,15 @@ async function show(text: string, result: HTMLElement, empty: HTMLElement): Prom
     showCopy: look.showCopy,
     showGemini: look.gemini,
     autoGemini: look.geminiAuto,
-    showDefinitions: look.definitions
+    showDefinitions: look.definitions,
+    autoPlay: look.autoPlay,
+    site: look.site
   });
   popup.element.classList.toggle(DARK_THEME_CSS_CLASS, look.dark);
 
   result.replaceChildren(popup.element);
   empty.hidden = true;
+  if (look.autoPlay) popup.play();
 
   const translation = await requestTranslation(text);
   if (token === showToken) popup.setTranslation(translation);

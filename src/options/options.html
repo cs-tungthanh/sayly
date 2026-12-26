@@ -59,6 +59,12 @@
           <span>Speed</span>
           <select id="speechSpeed" class="setting-select"></select>
         </label>
+        <label class="setting-field">
+          <input type="checkbox" id="autoPlay" aria-describedby="autoPlayHint">
+          <span>Play sound automatically when the popup opens</span>
+        </label>
+        <p class="note" id="autoPlayHint">Change it for one site with "Play sound automatically" in the toolbar popup. These sites have their own choice:</p>
+        <div id="autoPlaySitesList" class="disabled-sites-list"></div>
         <button type="button" id="voicePreview" class="preview-btn">Play sample</button>
         <p class="note">Automatic uses Microsoft's natural voice in Edge and Google's voice elsewhere. The other voices are the ones installed in your browser and system</p>
       </section>

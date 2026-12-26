@@ -161,6 +161,74 @@ export async function removeSite(hostname: string): Promise<void> {
 }
 
 /**
+ * Whether a popup plays its text as soon as it opens, on sites without their own choice (off by default)
+ */
+export async function getAutoPlay(): Promise<boolean> {
+  try {
+    const { autoPlay } = await chrome.storage.local.get('autoPlay');
+    return autoPlay === true;
+  } catch (error) {
+    console.error(`${LOG_PREFIX} Failed to read storage:`, error);
+    return false;
+  }
+}
+
+export async function saveAutoPlay(auto: boolean): Promise<void> {
+  try {
+    await chrome.storage.local.set({ autoPlay: auto });
+  } catch (error) {
+    console.error(`${LOG_PREFIX} Failed to save to storage:`, error);
+  }
+}
+
+/**
+ * Sites whose auto-play differs from the default: hostname → on or off
+ */
+export async function getAutoPlaySites(): Promise<Record<string, boolean>> {
+  try {
+    const { autoPlaySites } = await chrome.storage.local.get('autoPlaySites');
+    return autoPlaySites && typeof autoPlaySites === 'object' ? autoPlaySites : {};
+  } catch (error) {
+    console.error(`${LOG_PREFIX} Failed to read storage:`, error);
+    return {};
+  }
+}
+
+/**
+ * Whether popups play by themselves on a site: its own choice, or the default
+ * @param hostname Normalized hostname, or null for pages that aren't websites (the side panel)
+ */
+export function isAutoPlayOn(hostname: string | null, defaultOn: boolean, sites: Record<string, boolean>): boolean {
+  const own = hostname ? sites[hostname] : undefined;
+  return typeof own === 'boolean' ? own : defaultOn;
+}
+
+/**
+ * Set auto-play for one site; a choice that matches the default is dropped, so the site follows the default again
+ */
+export async function saveAutoPlayForSite(hostname: string, on: boolean): Promise<void> {
+  const [defaultOn, sites] = await Promise.all([getAutoPlay(), getAutoPlaySites()]);
+  const { [hostname]: _previous, ...others } = sites;
+  try {
+    await chrome.storage.local.set({ autoPlaySites: on === defaultOn ? others : { ...others, [hostname]: on } });
+  } catch (error) {
+    console.error(`${LOG_PREFIX} Failed to save to storage:`, error);
+  }
+}
+
+/**
+ * Drop a site's own auto-play choice, so it follows the default
+ */
+export async function removeAutoPlaySite(hostname: string): Promise<void> {
+  const { [hostname]: _removed, ...others } = await getAutoPlaySites();
+  try {
+    await chrome.storage.local.set({ autoPlaySites: others });
+  } catch (error) {
+    console.error(`${LOG_PREFIX} Failed to save to storage:`, error);
+  }
+}
+
+/**
  * Get the translation target language from storage
  * @returns Language code, or TRANSLATION_OFF when translation is disabled
  */
